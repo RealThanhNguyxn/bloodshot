@@ -145,7 +145,7 @@ priv fn still_uses_shutter(opts_cli: FilmCli) -> bool {
 
 priv fn run_cli_stills<Rig: Painter>(
     scene: Scene<Rig>, spec: CanvasSpec, blur: BlurConfig, shutter_ranges: [ShutterRange], opts_cli: FilmCli, dir: str,
-) needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost } fails { Error } {
+) needs { std.sys.Fs, std.sys.Env, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost } fails { Error } {
     let frames = pick_frames(opts_cli.at, spec.fps, total_frames_for(scene.duration_ns, spec.fps))?
     try { std.sys.Fs.make_dir_all(dir)? } catch {
         std.sys.IoError { .. } => fail err(ErrorKind.Io, "failed to create stills directory '$dir'")
@@ -215,7 +215,7 @@ priv fn run_cli_render<Rig: Painter>(
     scene: Scene<Rig>, spec: CanvasSpec, blur: BlurConfig, shutter_ranges: [ShutterRange], resolved: ResolvedPreset,
     opts_cli: FilmCli, render_path: str, no_audio: bool, audio_copy: Option<str>,
 ) needs {
-    std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost
 } fails { Error } {
     let (start_f, end_f) = shot_range(scene, spec, opts_cli)?
     let audio_skip_ns: u64 = if start_f > 0 { frame_to_ns(start_f, spec.fps) } else { 0 }
@@ -323,7 +323,7 @@ priv fn export_scene_audio(
 
 /// Dispatch a scene after its film-specific controls have been resolved.
 pub fn run_scene_cli<Rig: Painter>(scene: Scene<Rig>, move opts_cli: FilmCli) -> u8 needs {
-    std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock, ui.WindowHost, Host, TextHost
 } {
     let exec_res: Result<u8, Error> = try {
         if opts_cli.view_worker is .Some(vw) {

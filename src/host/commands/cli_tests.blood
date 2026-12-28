@@ -455,7 +455,7 @@ test "bloodshot.runner: --preset master keeps 8 taps for 2D, 1 tap for Scene3D b
 
 test "bloodshot.runner: --lint --loop checks cyclic audio seam instead of SOF/EOF chop" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("cli-lint-loop")
@@ -608,7 +608,7 @@ test "bloodshot.runner: --shutter-range rejects malformed, out-of-range, and ove
 
     // run_scene_cli fails cleanly with exit 1 before opening a GPU window.
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let sc = build_lint_loop_scene("target/unused-shutter-range.wav")
@@ -656,7 +656,7 @@ test "bloodshot.cli: parse_layout_times keeps single mode and expands lists and 
 
     // End-to-end CLI: single stays a bare frame object; multi wraps in {"frames":[...]}.
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let sc = build_lint_loop_scene("target/unused-dump-layout.wav")

@@ -108,7 +108,7 @@ test "bloodshot.capture: resume staged PNG round-trips BGRA8 bit-exactly and rej
 
 test "bloodshot.capture: render --resume skips valid frames, replaces stale .tmp and corrupt PNG, and matches fresh render" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("render-resume")
@@ -187,7 +187,7 @@ test "bloodshot.capture: render --resume skips valid frames, replaces stale .tmp
 }
 
 test "bloodshot.capture: resume rejects mismatched settings, corrupt metadata, and deep video" {
-    provide { std.sys.SystemFs } {
+    provide { std.sys.SystemFs, std.sys.SystemEnv } {
         let (pid, nonce) = std.sys.Fs.temp_seed("resume-mismatch")
         let root = "target/resume-mismatch-${pid}-${nonce}"
         std.sys.Fs.make_dir_all(root)?
@@ -268,7 +268,7 @@ test "bloodshot.capture: resume rejects mismatched settings, corrupt metadata, a
     assert parse_request(["--stills", "dir", "--at", "f0", "--resume"]) is .Ok(cs) && cs.resume
     assert parse_request(["--render", "out.mp4"]) is .Ok(cd) && !cd.resume
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let sc = build_resume_scene(0)
@@ -403,7 +403,7 @@ impl Painter for TransparentPatch {
 }
 
 test "bloodshot.capture: resume stamp omits empty shutter_ranges and fails closed on schedule or alpha mismatch" {
-    provide { std.sys.SystemFs } {
+    provide { std.sys.SystemFs, std.sys.SystemEnv } {
         let (pid, nonce) = std.sys.Fs.temp_seed("resume-shutter-range")
         let root = "target/resume-shutter-range-${pid}-${nonce}"
         std.sys.Fs.make_dir_all(root)?
@@ -484,12 +484,27 @@ test "bloodshot.capture: resume stamp omits empty shutter_ranges and fails close
             e => fail e
         }
         assert stills_bad_alpha
+
+        // Trace env overrides are part of the stamp: a preview at BLOODSHOT_SPP=2
+        // must not be resumed as a final pass at BLOODSHOT_SPP=32.
+        assert !plain_json.contains("trace_overrides")
+        let spp_dir = "$root/spp.resume"
+        prepare_resume_dir(spp_dir, resume_stamp_for_render(spec, blur, 0, 10, false, false, "", "{}", "BLOODSHOT_SPP=2"))?
+        prepare_resume_dir(spp_dir, resume_stamp_for_render(spec, blur, 0, 10, false, false, "", "{}", "BLOODSHOT_SPP=2"))?
+        let spp_vs_final = try {
+            prepare_resume_dir(spp_dir, resume_stamp_for_render(spec, blur, 0, 10, false, false, "", "{}", "BLOODSHOT_SPP=32"))?
+            false
+        } catch {
+            Error { kind: ErrorKind.Cli, detail } => detail.contains("trace_overrides")
+            e => fail e
+        }
+        assert spp_vs_final
     }
 }
 
 test "bloodshot.capture: --shutter-range drives per-frame taps in render and resume, and 2D --still/--stills --transparent keeps alpha" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("shutter-range-e2e")

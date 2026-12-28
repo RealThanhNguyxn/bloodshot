@@ -167,7 +167,7 @@ test "bloodshot.encode: --audio-copy command shape and CLI validation" {
     assert audio_copy_limit_ns(.None, .Some(5_000_000_000u64), 0u64) is .None
 
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("audio-copy-cli")
@@ -254,7 +254,7 @@ test "bloodshot.encode: --audio-copy command shape and CLI validation" {
 
 test "bloodshot.encode: --render --audio-copy stream-copies AAC .m4a with identical packets and PCM" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("audio-copy-mux")
@@ -307,7 +307,7 @@ test "bloodshot.encode: --render --audio-copy stream-copies AAC .m4a with identi
 
 test "bloodshot.encode: --audio-copy preserves all video frames for short, equal, and long audio" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("audio-copy-dur")
@@ -376,7 +376,7 @@ test "bloodshot.encode: --audio-copy preserves all video frames for short, equal
 
 test "bloodshot.encode: --audio-copy rejects range starting at or after short audio ends" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("audio-copy-past")

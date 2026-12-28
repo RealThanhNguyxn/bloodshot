@@ -54,7 +54,7 @@ priv fn build_param_resume_scene(pose: ParamResumePose) -> Scene<ParamResumePose
 }
 
 priv fn invoke_param_resume_cli(args: Vec<str>, min_allowed_frame: u64, env_json: str = "") -> (u8, str, str) needs {
-    std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Stdio.CaptureControl, std.sys.Clock, ui.WindowHost, Host, TextHost
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Stdio.CaptureControl, std.sys.Clock, ui.WindowHost, Host, TextHost
 } fails { Error } {
     let p = try { FilmParams.parse(args)? } catch {
         u => fail err(ErrorKind.Cli, u.message)
@@ -206,7 +206,7 @@ test "bloodshot.capture: --stills --resume rejects mismatched --set and --params
 
 test "bloodshot.capture: --render --resume rejects mismatched --set and legacy stamps without params" {
     provide {
-        std.sys.SystemFs, std.sys.SystemProcess, std.sys.Clock.Live,
+        std.sys.SystemFs, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.Clock.Live,
         std.sys.Stdio.Capture, ui.WindowHost, Host, TextHost
     } {
         let (pid, nonce) = std.sys.Fs.temp_seed("resume-render-params")
